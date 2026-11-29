@@ -105,9 +105,10 @@ def stream_with_context(
                 " context is active, such as in a view function."
             )
 
-        with ctx:
-            yield None  # type: ignore[misc]
+        # Push the captured context when the response iterator resumes.
+        yield None  # type: ignore[misc]
 
+        with ctx:
             try:
                 yield from gen
             finally:
@@ -115,9 +116,9 @@ def stream_with_context(
                 if hasattr(gen, "close"):
                     gen.close()
 
-    # Execute the generator to the sentinel value. This captures the current
-    # context and pushes it to preserve it. Further iteration will yield from
-    # the original iterator.
+    # Execute the generator to the sentinel value. This ensures the context is
+    # preserved in the generator's state. Further iteration will push the
+    # context and yield from the original iterator.
     wrapped_g = generator()
     next(wrapped_g)
     return wrapped_g
