@@ -47,7 +47,6 @@ community-maintained extensions to add even more functionality.
    views
    lifecycle
    appcontext
-   reqcontext
    blueprints
    extensions
    cli
@@ -56,6 +55,7 @@ community-maintained extensions to add even more functionality.
    patterns/index
    web-security
    deploying/index
+   gevent
    async-await
 
 
