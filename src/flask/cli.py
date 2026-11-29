@@ -64,7 +64,7 @@ def find_best_app(module: ModuleType) -> Flask:
         )
 
     # Search for app factory functions.
-    for attr_name in ("create_app", "make_app"):
+    for attr_name in ("create_app", "make_app", "build_app"):
         app_factory = getattr(module, attr_name, None)
 
         if inspect.isfunction(app_factory):
@@ -684,7 +684,7 @@ def _path_is_ancestor(path: str, other: str) -> bool:
     return os.path.join(path, other[len(path) :].lstrip(os.sep)) == other
 
 
-def load_dotenv(path: str | os.PathLike[str] | None = None, *, encoding: str = "utf-8", filenames: tuple[str, ...] = (".env", ".flaskenv")) -> bool:
+def load_dotenv(path: str | os.PathLike[str] | None = None, *, encoding: str = "utf-8", override: bool = False, filenames: tuple[str, ...] = (".env", ".flaskenv")) -> bool:
     """Load "dotenv" files in order of precedence to set environment variables.
 
     If an env var is already set it is not overwritten, so earlier files in the
@@ -727,7 +727,7 @@ def load_dotenv(path: str | os.PathLike[str] | None = None, *, encoding: str = "
     # the default files.
     if path is not None:
         if os.path.isfile(path):
-            return dotenv.load_dotenv(path, encoding=encoding)
+            return dotenv.load_dotenv(path, encoding=encoding, override=override)
 
         return False
 
@@ -1039,10 +1039,11 @@ def shell_command() -> None:
     ),
 )
 @click.option("--all-methods", is_flag=True, help="Show HEAD and OPTIONS methods.")
+@click.option("--endpoint-prefix", default="", help="Only show matching endpoint names.")
 @with_appcontext
-def routes_command(sort: str, all_methods: bool) -> None:
+def routes_command(sort: str, all_methods: bool, endpoint_prefix: str) -> None:
     """Show all registered routes with endpoints and methods."""
-    rules = list(current_app.url_map.iter_rules())
+    rules = [r for r in current_app.url_map.iter_rules() if r.endpoint.startswith(endpoint_prefix)]
 
     if not rules:
         click.echo("No routes were registered.")

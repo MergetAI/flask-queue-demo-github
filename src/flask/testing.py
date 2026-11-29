@@ -123,6 +123,7 @@ class FlaskClient(Client):
     application: Flask
 
     def __init__(self, *args: t.Any, **kwargs: t.Any) -> None:
+        defaults = kwargs.pop("environ_defaults", {})
         super().__init__(*args, **kwargs)
         self.preserve_context = False
         self._new_contexts: list[t.ContextManager[t.Any]] = []
@@ -130,7 +131,12 @@ class FlaskClient(Client):
         self.environ_base = {
             "REMOTE_ADDR": "127.0.0.1",
             "HTTP_USER_AGENT": f"Werkzeug/{_get_werkzeug_version()}",
+            **defaults,
         }
+
+    def post_json(self, path: str, payload: t.Any, **kwargs: t.Any) -> TestResponse:
+        """Send a JSON body to a POST endpoint."""
+        return self.post(path, json=payload, **kwargs)
 
     @contextmanager
     def session_transaction(
@@ -245,6 +251,14 @@ class FlaskClient(Client):
             self._context_stack.enter_context(cm)
 
         return response
+
+    def get_json(self, path: str, **kwargs: t.Any) -> TestResponse:
+        """GET a resource while requesting a JSON representation."""
+        from werkzeug.datastructures import Headers
+
+        headers = Headers(kwargs.pop("headers", None))
+        headers.setdefault("Accept", "application/json")
+        return self.get(path, headers=headers, **kwargs)
 
     def __enter__(self) -> FlaskClient:
         if self.preserve_context:
