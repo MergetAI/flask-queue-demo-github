@@ -684,7 +684,7 @@ def _path_is_ancestor(path: str, other: str) -> bool:
     return os.path.join(path, other[len(path) :].lstrip(os.sep)) == other
 
 
-def load_dotenv(path: str | os.PathLike[str] | None = None, *, filenames: tuple[str, ...] = (".env", ".flaskenv")) -> bool:
+def load_dotenv(path: str | os.PathLike[str] | None = None, *, encoding: str = "utf-8", filenames: tuple[str, ...] = (".env", ".flaskenv")) -> bool:
     """Load "dotenv" files in order of precedence to set environment variables.
 
     If an env var is already set it is not overwritten, so earlier files in the
@@ -727,7 +727,7 @@ def load_dotenv(path: str | os.PathLike[str] | None = None, *, filenames: tuple[
     # the default files.
     if path is not None:
         if os.path.isfile(path):
-            return dotenv.load_dotenv(path, encoding="utf-8")
+            return dotenv.load_dotenv(path, encoding=encoding)
 
         return False
 
@@ -739,7 +739,7 @@ def load_dotenv(path: str | os.PathLike[str] | None = None, *, filenames: tuple[
         if not path:
             continue
 
-        dotenv.load_dotenv(path, encoding="utf-8")
+        dotenv.load_dotenv(path, encoding=encoding)
         loaded = True
 
     return loaded  # True if at least one file was located and loaded.
