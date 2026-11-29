@@ -2,6 +2,7 @@
 
 Twenty proposed changes to the same Flask codebase illustrate a working merge queue. Explore the PRs to inspect their diffs, follow their tests, and compare how the queues prepare related changes. This is an independent Merget demonstration using Pallets' open-source framework.
 
+- [Current Flask benchmark scorecard: integration CI and model tokens](https://github.com/MergetAI/flask-queue-demo-v2/releases/tag/queue-comparison-upstream-v2-ci)
 - [Browse the exhibit pull requests](https://github.com/MergetAI/flask-queue-demo/pulls)
 - [Inspect the native GitHub merge queue run](https://github.com/MergetAI/flask-queue-demo-github/pulls?q=is%3Apr)
 - [Read the exact inputs and commit SHAs](https://github.com/MergetAI/flask-queue-demo/blob/demo-inputs/demo/frozen.json)
