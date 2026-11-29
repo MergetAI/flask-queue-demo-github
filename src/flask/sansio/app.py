@@ -625,7 +625,12 @@ class App(Scaffold):
                 "Allowed methods must be a list of strings, for"
                 ' example: @app.route(..., methods=["POST"])'
             )
-        methods = {item.upper() for item in methods}
+        normalized_methods = set()
+        for item in methods:
+            if not isinstance(item, str):
+                raise TypeError(f"Route methods must be strings, got {type(item).__name__}.")
+            normalized_methods.add(item.upper())
+        methods = normalized_methods
 
         # Methods that should always be added
         required_methods = set(getattr(view_func, "required_methods", ()))
@@ -638,7 +643,7 @@ class App(Scaffold):
             )
 
         if provide_automatic_options is None:
-            if "OPTIONS" not in methods:
+            if "OPTIONS" not in methods and self.config["PROVIDE_AUTOMATIC_OPTIONS"]:
                 provide_automatic_options = True
                 required_methods.add("OPTIONS")
             else:
