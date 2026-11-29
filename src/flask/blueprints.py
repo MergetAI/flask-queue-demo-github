@@ -105,7 +105,7 @@ class Blueprint(SansioBlueprint):
         """Register a GET endpoint that follows the app's OPTIONS policy."""
         self.add_url_rule(rule, view_func=view_func, methods=["GET"])
 
-    def open_resource(self, resource: str, mode: str = "rb") -> t.IO[t.AnyStr]:
+    def open_resource(self, resource: str, mode: str = "rb", *, encoding: str | None = None) -> t.IO[t.AnyStr]:
         """Open a resource file relative to :attr:`root_path` for
         reading.
 
@@ -130,4 +130,4 @@ class Blueprint(SansioBlueprint):
         if mode not in {"r", "rt", "rb"}:
             raise ValueError("Resources can only be opened for reading.")
 
-        return open(os.path.join(self.root_path, resource), mode)
+        return open(os.path.join(self.root_path, resource), mode, encoding=encoding)
